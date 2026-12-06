@@ -1,6 +1,7 @@
 
 package com.devsecops.controller;
 
+import com.devsecops.dto.EmployeeRequest;
 import com.devsecops.model.Employee;
 import com.devsecops.service.EmployeeService;
 
@@ -43,14 +44,31 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public Employee addEmployee(@Valid @RequestBody Employee employee) {
+    public Employee addEmployee(@Valid @RequestBody EmployeeRequest request) {
+
+        Employee employee = new Employee();
+
+        employee.setFirstName(request.getFirstName());
+        employee.setLastName(request.getLastName());
+        employee.setEmail(request.getEmail());
+        employee.setDepartment(request.getDepartment());
+        employee.setDesignation(request.getDesignation());
+
         return employeeService.addEmployee(employee);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Employee> updateEmployee(
             @PathVariable Long id,
-            @Valid @RequestBody Employee employee) {
+            @Valid @RequestBody EmployeeRequest request) {
+
+        Employee employee = new Employee();
+
+        employee.setFirstName(request.getFirstName());
+        employee.setLastName(request.getLastName());
+        employee.setEmail(request.getEmail());
+        employee.setDepartment(request.getDepartment());
+        employee.setDesignation(request.getDesignation());
 
         return employeeService.updateEmployee(id, employee)
                 .map(ResponseEntity::ok)
@@ -67,3 +85,4 @@ public class EmployeeController {
         return ResponseEntity.notFound().build();
     }
 }
+
