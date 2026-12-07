@@ -27,8 +27,16 @@ pipeline {
                     /home/devsec/devsecops-project/semgrep-venv/bin/semgrep scan \
                     --config p/java \
                     --config p/javascript \
+                    --json \
+                    --output semgrep-report.json \
                     src/main/java/ frontend/
                 '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'semgrep-report.json',
+                                     allowEmptyArchive: true
+                }
             }
         }
 
