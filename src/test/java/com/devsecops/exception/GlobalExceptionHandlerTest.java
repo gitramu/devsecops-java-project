@@ -1,3 +1,4 @@
+
 package com.devsecops.exception;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,13 @@ class GlobalExceptionHandlerTest {
     @Test
     void handleValidationErrorsReturnsBadRequestWithFieldMessages() {
 
-        EmployeeRequest request = new EmployeeRequest();
+        EmployeeRequest request = new EmployeeRequest(
+                "Ravi",
+                "Kumar",
+                "invalid-email",
+                "IT",
+                "Developer"
+        );
 
         BeanPropertyBindingResult bindingResult =
                 new BeanPropertyBindingResult(request, "employeeRequest");

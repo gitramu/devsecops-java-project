@@ -72,11 +72,11 @@ public class EmployeeController {
 
     private Employee convertToEmployee(EmployeeRequest request) {
         Employee employee = new Employee();
-        employee.setFirstName(request.getFirstName());
-        employee.setLastName(request.getLastName());
-        employee.setEmail(request.getEmail());
-        employee.setDepartment(request.getDepartment());
-        employee.setDesignation(request.getDesignation());
+        employee.setFirstName(request.firstName());
+        employee.setLastName(request.lastName());
+        employee.setEmail(request.email());
+        employee.setDepartment(request.department());
+        employee.setDesignation(request.designation());
         return employee;
     }
 }

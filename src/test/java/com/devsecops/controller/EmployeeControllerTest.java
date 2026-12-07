@@ -45,12 +45,13 @@ class EmployeeControllerTest {
         employee.setDepartment("IT");
         employee.setDesignation("Developer");
 
-        request = new EmployeeRequest();
-        request.setFirstName("Ravi");
-        request.setLastName("Kumar");
-        request.setEmail("ravi@example.com");
-        request.setDepartment("IT");
-        request.setDesignation("Developer");
+        request = new EmployeeRequest(
+                "Ravi",
+                "Kumar",
+                "ravi@example.com",
+                "IT",
+                "Developer"
+        );
     }
 
     @Test
@@ -145,4 +146,3 @@ class EmployeeControllerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
     }
 }
-
