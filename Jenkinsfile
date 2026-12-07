@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -17,6 +18,18 @@ pipeline {
         stage('Build') {
             steps {
                 sh 'mvn clean verify'
+            }
+        }
+
+        stage('Semgrep Security Scan') {
+            steps {
+                sh '''
+                    /home/devsec/devsecops-project/semgrep-venv/bin/semgrep scan \
+                    --config p/java \
+                    --config p/javascript \
+                    --error \
+                    src/main/java/ frontend/
+                '''
             }
         }
 
