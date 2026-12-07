@@ -45,15 +45,7 @@ public class EmployeeController {
 
     @PostMapping
     public Employee addEmployee(@Valid @RequestBody EmployeeRequest request) {
-
-        Employee employee = new Employee();
-
-        employee.setFirstName(request.getFirstName());
-        employee.setLastName(request.getLastName());
-        employee.setEmail(request.getEmail());
-        employee.setDepartment(request.getDepartment());
-        employee.setDesignation(request.getDesignation());
-
+        Employee employee = convertToEmployee(request);
         return employeeService.addEmployee(employee);
     }
 
@@ -62,13 +54,7 @@ public class EmployeeController {
             @PathVariable Long id,
             @Valid @RequestBody EmployeeRequest request) {
 
-        Employee employee = new Employee();
-
-        employee.setFirstName(request.getFirstName());
-        employee.setLastName(request.getLastName());
-        employee.setEmail(request.getEmail());
-        employee.setDepartment(request.getDepartment());
-        employee.setDesignation(request.getDesignation());
+        Employee employee = convertToEmployee(request);
 
         return employeeService.updateEmployee(id, employee)
                 .map(ResponseEntity::ok)
@@ -77,12 +63,20 @@ public class EmployeeController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
-
         if (employeeService.deleteEmployee(id)) {
             return ResponseEntity.noContent().build();
         }
 
         return ResponseEntity.notFound().build();
     }
-}
 
+    private Employee convertToEmployee(EmployeeRequest request) {
+        Employee employee = new Employee();
+        employee.setFirstName(request.getFirstName());
+        employee.setLastName(request.getLastName());
+        employee.setEmail(request.getEmail());
+        employee.setDepartment(request.getDepartment());
+        employee.setDesignation(request.getDesignation());
+        return employee;
+    }
+}
