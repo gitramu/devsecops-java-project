@@ -27,6 +27,7 @@ pipeline {
                     /home/devsec/devsecops-project/semgrep-venv/bin/semgrep scan \
                     --config p/java \
                     --config p/javascript \
+                    --error \
                     --json \
                     --output semgrep-report.json \
                     src/main/java/ frontend/
