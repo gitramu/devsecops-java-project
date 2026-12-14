@@ -15,6 +15,48 @@ pipeline {
             }
         }
 
+        stage('Checkov Infrastructure Security Scan') {
+            steps {
+                sh '''
+                    set +e
+
+                    CHECKOV="/home/devsec/checkov-venv/bin/checkov"
+
+                    echo "Scanning Dockerfile..."
+
+                    "$CHECKOV" \
+                        -f Dockerfile \
+                        --framework dockerfile \
+                        --output json \
+                        --output-file-path checkov-dockerfile-report.json
+
+                    DOCKERFILE_STATUS=$?
+
+                    echo "Scanning Docker Compose configuration..."
+
+                    "$CHECKOV" \
+                        -f docker-compose-app.yml \
+                        --framework yaml \
+                        --output json \
+                        --output-file-path checkov-compose-report.json
+
+                    COMPOSE_STATUS=$?
+
+                    echo "Dockerfile scan exit code: $DOCKERFILE_STATUS"
+                    echo "Compose scan exit code: $COMPOSE_STATUS"
+
+                    echo "Checkov scans completed in report-only mode."
+                    exit 0
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'checkov-*-report.json',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Build') {
             steps {
                 sh 'mvn clean verify'
