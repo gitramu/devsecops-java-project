@@ -22,30 +22,45 @@ pipeline {
 
                     CHECKOV="/home/devsec/checkov-venv/bin/checkov"
 
+                    mkdir -p checkov-dockerfile-report
+                    mkdir -p checkov-compose-report
+
                     echo "Scanning Dockerfile..."
 
                     "$CHECKOV" \
                         -f Dockerfile \
                         --framework dockerfile \
                         --output json \
-                        --output-file-path checkov-dockerfile-report.json
+                        --output-file-path checkov-dockerfile-report
 
                     DOCKERFILE_STATUS=$?
 
-                    echo "Scanning Docker Compose configuration..."
+                    if [ -f checkov-dockerfile-report/results_json.json ]; then
+                        cp checkov-dockerfile-report/results_json.json \
+                           checkov-dockerfile-report.json
+                    fi
+
+                    echo "Scanning Docker Compose YAML..."
 
                     "$CHECKOV" \
                         -f docker-compose-app.yml \
                         --framework yaml \
                         --output json \
-                        --output-file-path checkov-compose-report.json
+                        --output-file-path checkov-compose-report
 
                     COMPOSE_STATUS=$?
 
+                    if [ -f checkov-compose-report/results_json.json ]; then
+                        cp checkov-compose-report/results_json.json \
+                           checkov-compose-report.json
+                    fi
+
                     echo "Dockerfile scan exit code: $DOCKERFILE_STATUS"
-                    echo "Compose scan exit code: $COMPOSE_STATUS"
+                    echo "Compose YAML scan exit code: $COMPOSE_STATUS"
 
                     echo "Checkov scans completed in report-only mode."
+                    echo "Note: The generic YAML scan is not a Docker Compose-specific validation."
+
                     exit 0
                 '''
             }
@@ -103,13 +118,12 @@ pipeline {
             }
         }
 
-        stage('Deploy to Docker') {
+        stage('Prepare Docker Deployment') {
             steps {
                 sh '''
                     set -eu
 
                     DEPLOY_DIR="/var/lib/jenkins/deploy/employee-app"
-                    ENV_FILE="/home/devsec/devsecops-project/.env"
 
                     echo "Copying application files to deployment directory..."
 
@@ -119,6 +133,8 @@ pipeline {
                         --exclude='.env.*' \
                         --exclude='target/' \
                         --exclude='semgrep-venv/' \
+                        --exclude='checkov-*-report/' \
+                        --exclude='*-report.json' \
                         "$WORKSPACE/" "$DEPLOY_DIR/"
 
                     echo "Copying built JAR..."
@@ -134,17 +150,78 @@ pipeline {
 
                     docker compose \
                         -p employee-stack \
-                        --env-file "$ENV_FILE" \
+                        --env-file /home/devsec/devsecops-project/.env \
                         -f "$DEPLOY_DIR/docker-compose-app.yml" \
                         config -q
 
-                    echo "Building and deploying backend and frontend..."
+                    echo "Deployment files prepared successfully."
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    set -eu
+
+                    DEPLOY_DIR="/var/lib/jenkins/deploy/employee-app"
+                    ENV_FILE="/home/devsec/devsecops-project/.env"
+
+                    echo "Building backend Docker image..."
 
                     docker compose \
                         -p employee-stack \
                         --env-file "$ENV_FILE" \
                         -f "$DEPLOY_DIR/docker-compose-app.yml" \
-                        up -d --build --no-deps backend frontend
+                        build --pull backend
+
+                    echo "Docker image build completed."
+                '''
+            }
+        }
+
+        stage('Trivy Container Vulnerability Scan') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "Scanning employee-stack-backend:latest..."
+
+                    trivy image \
+                        --scanners vuln \
+                        --severity HIGH,CRITICAL \
+                        --exit-code 0 \
+                        --format json \
+                        --output "$WORKSPACE/trivy-report.json" \
+                        employee-stack-backend:latest
+
+                    echo "Trivy scan completed in report-only mode."
+                    echo "Report saved as trivy-report.json."
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-report.json',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('Deploy to Docker') {
+            steps {
+                sh '''
+                    set -eu
+
+                    DEPLOY_DIR="/var/lib/jenkins/deploy/employee-app"
+                    ENV_FILE="/home/devsec/devsecops-project/.env"
+
+                    echo "Deploying the scanned Docker image..."
+
+                    docker compose \
+                        -p employee-stack \
+                        --env-file "$ENV_FILE" \
+                        -f "$DEPLOY_DIR/docker-compose-app.yml" \
+                        up -d --no-deps backend frontend
 
                     echo "Checking application health..."
 
