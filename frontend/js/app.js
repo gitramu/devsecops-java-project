@@ -1,5 +1,5 @@
 
-const API_URL = "http://54.166.208.171:8081/api/employees";
+const API_URL = "/api/employees";
 
 document.addEventListener("DOMContentLoaded", function () {
     loadEmployees();
@@ -23,7 +23,7 @@ async function loadEmployees() {
         if (employees.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="text-center">
+                    <td colspan="8" class="text-center">
                         No employees found
                     </td>
                 </tr>
@@ -31,10 +31,11 @@ async function loadEmployees() {
             return;
         }
 
-        employees.forEach(employee => {
+        employees.forEach((employee, index) => {
             const row = document.createElement("tr");
 
             const values = [
+                index + 1,
                 employee.id,
                 employee.firstName,
                 employee.lastName,
@@ -72,7 +73,7 @@ async function loadEmployees() {
         showMessage("Unable to connect to backend. Check Spring Boot.", "danger");
         tableBody.innerHTML = `
             <tr>
-                <td colspan="7" class="text-center text-danger">
+                <td colspan="8" class="text-center text-danger">
                     Failed to load employees
                 </td>
             </tr>

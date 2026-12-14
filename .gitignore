@@ -3,3 +3,21 @@ target/
 .env
 .idea/
 .vscode/
+
+# Backup and temporary files
+*.bak
+*.backup*
+*.swp
+*.swo
+*~
+
+# Environment and secrets
+.env.*
+!.env.example
+
+# Generated reports and build files
+effective-pom.xml
+trivy-report.json
+semgrep-report.json
+*.log
+src/main/resources/static/

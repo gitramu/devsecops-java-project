@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+semgrep-venv/
+*.bak
+*.backup*
+*.sql
+*.json
+*.log
+trivy-report.json
+effective-pom.xml
