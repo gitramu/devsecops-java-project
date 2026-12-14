@@ -1,4 +1,4 @@
-
+k
 pipeline {
     agent any
 
@@ -35,12 +35,7 @@ pipeline {
 
                     DOCKERFILE_STATUS=$?
 
-                    if [ -f checkov-dockerfile-report/results_json.json ]; then
-                        cp checkov-dockerfile-report/results_json.json \
-                           checkov-dockerfile-report.json
-                    fi
-
-                    echo "Scanning Docker Compose YAML..."
+                    echo "Scanning Compose YAML with generic YAML framework..."
 
                     "$CHECKOV" \
                         -f docker-compose-app.yml \
@@ -50,23 +45,22 @@ pipeline {
 
                     COMPOSE_STATUS=$?
 
-                    if [ -f checkov-compose-report/results_json.json ]; then
-                        cp checkov-compose-report/results_json.json \
-                           checkov-compose-report.json
-                    fi
-
                     echo "Dockerfile scan exit code: $DOCKERFILE_STATUS"
-                    echo "Compose YAML scan exit code: $COMPOSE_STATUS"
+                    echo "Generic YAML scan exit code: $COMPOSE_STATUS"
 
-                    echo "Checkov scans completed in report-only mode."
+                    echo "Checkov reports are available in:"
+                    echo "checkov-dockerfile-report/results_json.json"
+                    echo "checkov-compose-report/results_json.json"
+
                     echo "Note: The generic YAML scan is not a Docker Compose-specific validation."
+                    echo "Checkov scans completed in report-only mode."
 
                     exit 0
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'checkov-*-report.json',
+                    archiveArtifacts artifacts: 'checkov-*-report/results_json.json',
                                      allowEmptyArchive: true
                 }
             }
@@ -133,7 +127,7 @@ pipeline {
                         --exclude='.env.*' \
                         --exclude='target/' \
                         --exclude='semgrep-venv/' \
-                        --exclude='checkov-*-report/' \
+                        --exclude='checkov-*-report*/' \
                         --exclude='*-report.json' \
                         "$WORKSPACE/" "$DEPLOY_DIR/"
 
