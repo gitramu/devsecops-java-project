@@ -79,6 +79,15 @@ pipeline {
                         --exclude='semgrep-venv/' \
                         "$WORKSPACE/" "$DEPLOY_DIR/"
 
+                    echo "Copying built JAR..."
+
+                    mkdir -p "$DEPLOY_DIR/target"
+
+                    test -f "$WORKSPACE/target/employee-management-1.0.0.jar"
+
+                    cp "$WORKSPACE/target/employee-management-1.0.0.jar" \
+                       "$DEPLOY_DIR/target/employee-management-1.0.0.jar"
+
                     echo "Validating Docker Compose configuration..."
 
                     docker compose \
