@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -232,6 +233,73 @@ pipeline {
                     echo "Application health check failed."
                     exit 1
                 '''
+            }
+        }
+
+        stage('OWASP ZAP Baseline Security Scan') {
+            steps {
+                sh '''
+                    set -eu
+
+                    REPORT_DIR="/var/lib/jenkins/zap-test"
+
+                    echo "Preparing OWASP ZAP report directory..."
+
+                    mkdir -p "$REPORT_DIR"
+
+                    rm -f "$REPORT_DIR/zap-report.html" \
+                          "$REPORT_DIR/zap-report.json"
+
+                    echo "Starting OWASP ZAP passive baseline scan..."
+
+                    set +e
+
+                    docker run --rm \
+                        --memory=1g \
+                        --cpus=1 \
+                        --network host \
+                        -v "$REPORT_DIR:/zap/wrk/:rw" \
+                        zaproxy/zap-stable \
+                        zap-baseline.py \
+                        -t http://127.0.0.1:8082 \
+                        -m 1 \
+                        -I \
+                        -r zap-report.html \
+                        -J zap-report.json
+
+                    ZAP_STATUS=$?
+
+                    set -e
+
+                    echo "ZAP exit code: $ZAP_STATUS"
+
+                    if [ ! -s "$REPORT_DIR/zap-report.html" ]; then
+                        echo "ERROR: ZAP HTML report was not generated."
+                        exit 1
+                    fi
+
+                    if [ ! -s "$REPORT_DIR/zap-report.json" ]; then
+                        echo "ERROR: ZAP JSON report was not generated."
+                        exit 1
+                    fi
+
+                    echo "Copying ZAP reports into Jenkins workspace..."
+
+                    cp "$REPORT_DIR/zap-report.html" \
+                       "$WORKSPACE/zap-report.html"
+
+                    cp "$REPORT_DIR/zap-report.json" \
+                       "$WORKSPACE/zap-report.json"
+
+                    echo "ZAP scan reports generated successfully."
+                    echo "ZAP findings are report-only and do not fail this stage."
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'zap-report.html,zap-report.json',
+                                     allowEmptyArchive: true
+                }
             }
         }
     }
