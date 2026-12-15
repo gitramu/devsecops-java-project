@@ -4,17 +4,19 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-brightgreen)](https://spring.io/projects/spring-boot)
 [![Docker](https://img.shields.io/badge/Docker-Containerized-blue)](https://www.docker.com/)
 [![Jenkins](https://img.shields.io/badge/CI%2FCD-Jenkins-red)](https://www.jenkins.io/)
-[![Security](https://img.shields.io/badge/DevSecOps-Security%20Integrated-success)]()
+[![DevSecOps](https://img.shields.io/badge/DevSecOps-Security%20Integrated-success)]()
 
 ## 1. Project Overview
 
 The Employee Management System is a full-stack web application developed and deployed using DevSecOps practices.
 
-The application allows users to manage employee records through a web interface, while the backend provides REST APIs and MySQL handles persistent data storage.
+The application allows users to manage employee records through a web interface. The Spring Boot backend provides REST APIs, while MySQL provides persistent data storage.
 
 The project demonstrates the integration of application development, containerization, automated CI/CD, security scanning, and cloud deployment using AWS EC2.
 
-The primary objective is to integrate security throughout the software development lifecycle (SDLC), rather than treating security as a final deployment step.
+The primary objective is to integrate security throughout the Software Development Life Cycle (SDLC), rather than treating security as a final deployment step.
+
+**Live Application:** [Employee Management System](http://54.166.208.171:8082)
 
 ## 2. Project Objectives
 
@@ -23,7 +25,7 @@ The primary objective is to integrate security throughout the software developme
 - Integrate MySQL for persistent database storage.
 - Containerize application services using Docker.
 - Automate build and deployment using Jenkins.
-- Integrate static application security testing (SAST).
+- Integrate Static Application Security Testing (SAST).
 - Perform container vulnerability scanning.
 - Scan infrastructure configuration and Dockerfiles.
 - Perform web application security testing.
@@ -46,21 +48,21 @@ The primary objective is to integrate security throughout the software developme
 | Secret Scanning | Gitleaks |
 | Static Analysis | Semgrep |
 | Code Quality | SonarQube |
-| IaC / Configuration Scanning | Checkov |
+| Infrastructure Scanning | Checkov |
 | Container Vulnerability Scanning | Trivy |
 | Web Application Security Testing | OWASP ZAP |
 
 ## 4. Application Features
 
-The application supports complete employee CRUD operations.
+The application supports employee CRUD operations.
 
 - View all employees.
 - Add new employees.
 - Edit existing employee details.
 - Delete employee records.
-- Retrieve employee details by ID.
+- Retrieve employee details by ID through the REST API.
 - Store employee information in MySQL.
-- Display employee records through a responsive web interface.
+- Display employee records through a web interface.
 
 ## 5. System Architecture
 
@@ -79,8 +81,7 @@ flowchart TD
 
     A --> B
     B --> C
-    C -->|"/api requests"| D
-    C -->|"Frontend files"| A
+    C -->|"API requests"| D
     D --> E
     F -.-> C
     F -.-> D
@@ -90,18 +91,18 @@ flowchart TD
 ### Application Request Flow
 
 1. Users access the application through a web browser.
-2. Nginx serves the frontend HTML, CSS and JavaScript.
+2. Nginx serves the frontend HTML, CSS, and JavaScript.
 3. Frontend JavaScript sends API requests to `/api/employees`.
 4. Nginx forwards API requests to the Spring Boot backend.
-5. Spring Boot processes requests through controller, service and repository layers.
+5. Spring Boot processes requests through controller, service, and repository layers.
 6. Spring Data JPA communicates with MySQL.
 7. Employee information is returned to the frontend.
 
 ### Docker Services
 
-| Service | Container | Port |
+| Service | Technology | Port |
 |---|---|---|
-| Frontend | Nginx | 8082 |
+| Frontend | Nginx | 8082 (public host port) |
 | Backend | Spring Boot | 8081 (internal) |
 | Database | MySQL | 3306 (internal) |
 
@@ -109,23 +110,25 @@ The backend and database are not directly exposed through public host ports.
 
 ## 6. DevSecOps CI/CD Pipeline
 
-Jenkins automates the application build, security checks, Docker image creation, deployment and web application security testing.
+Jenkins automates application checkout, build, testing, security analysis, Docker image creation, deployment, and web application security testing.
 
 ### Jenkins Pipeline Stages
 
 | Stage | Tool | Purpose |
 |---|---|---|
 | 1. Checkout | Git | Retrieve source code from GitHub |
-| 2. Infrastructure Security Scan | Checkov | Scan Dockerfile and configuration |
-| 3. Build | Maven | Compile code and execute tests |
-| 4. Static Security Scan | Semgrep | Identify potential security issues |
-| 5. Code Quality Analysis | SonarQube | Analyze code quality |
-| 6. Quality Gate | SonarQube | Evaluate quality gate status |
-| 7. Prepare Deployment | Docker Compose | Validate deployment configuration |
+| 2. Infrastructure Security Scan | Checkov | Scan Dockerfile and supported configuration |
+| 3. Build and Unit Tests | Maven | Compile Java code and execute tests |
+| 4. Frontend Tests | Jest | Execute JavaScript tests and generate coverage |
+| 5. Static Security Scan | Semgrep | Identify potential security issues |
+| 6. Code Quality Analysis | SonarQube | Analyze code quality and coverage |
+| 7. Quality Gate | SonarQube | Evaluate quality gate status |
 | 8. Docker Image Build | Docker | Build backend container image |
-| 9. Container Vulnerability Scan | Trivy | Identify image vulnerabilities |
+| 9. Container Vulnerability Scan | Trivy | Scan the backend image |
 | 10. Deployment | Docker Compose | Deploy application containers |
 | 11. Web Security Scan | OWASP ZAP | Perform passive baseline security testing |
+
+Gitleaks is also integrated as a Git pre-commit secret-scanning check.
 
 ### Pipeline Workflow
 
@@ -135,21 +138,22 @@ flowchart TD
     B["Jenkins Checkout"]
     C["Checkov Scan"]
     D["Maven Build and Tests"]
-    E["Semgrep Scan"]
-    F["SonarQube Analysis"]
-    G["Quality Gate"]
-    H["Docker Image Build"]
-    I["Trivy Scan"]
-    J["Docker Deployment"]
-    K["OWASP ZAP Baseline Scan"]
+    E["Jest Frontend Tests"]
+    F["Semgrep Scan"]
+    G["SonarQube Analysis"]
+    H["Quality Gate"]
+    I["Docker Image Build"]
+    J["Trivy Scan"]
+    K["Docker Deployment"]
+    L["OWASP ZAP Baseline Scan"]
 
-    A --> B --> C --> D --> E --> F --> G
-    G --> H --> I --> J --> K
+    A --> B --> C --> D --> E --> F
+    F --> G --> H --> I --> J --> K --> L
 ```
 
 Security scanning stages are integrated into the Jenkins pipeline to identify potential issues before and after deployment.
 
-**Note:** Trivy and OWASP ZAP are configured as report-generating scans. A successful pipeline does not mean every possible vulnerability has been eliminated.
+**Important:** Trivy and OWASP ZAP are configured as report-generating scans. A successful pipeline does not mean every possible vulnerability has been eliminated.
 
 ## 7. Security Tools and Their Purpose
 
@@ -157,12 +161,12 @@ Security scanning stages are integrated into the Jenkins pipeline to identify po
 
 - Integrated as a Git pre-commit security scan.
 - Checks staged changes for accidentally committed secrets.
-- Prevents commits when the configured scan detects leaks.
+- Helps prevent commits when the configured scan detects leaks.
 
 ### Semgrep – Static Application Security Testing
 
 - Scans Java and JavaScript source code.
-- Uses Java and JavaScript security rules.
+- Uses configured security rules.
 - Generates a JSON report.
 - Integrated into Jenkins.
 
@@ -170,22 +174,23 @@ Security scanning stages are integrated into the Jenkins pipeline to identify po
 
 - Performs static code analysis.
 - Reports code quality issues.
+- Imports Java and JavaScript coverage reports.
 - Integrates with Jenkins.
 - Uses a Quality Gate to evaluate analysis results.
 
 ### Checkov – Infrastructure Security Scanning
 
-- Scans Dockerfile and supported infrastructure configuration.
+- Scans the Dockerfile and supported infrastructure configuration.
 - Identifies potential configuration security issues.
-- Generates JSON reports for review.
+- Generates reports for review.
 
-**Scope note:** The current generic YAML scan did not discover Docker Compose resources. Therefore, this project does not claim that the Compose file has passed a dedicated Checkov Docker Compose security scan.
+**Scope note:** The generic YAML scan did not discover Docker Compose resources. Therefore, this project does not claim that the Compose file has passed a dedicated Checkov Docker Compose security scan.
 
 ### Trivy – Container Vulnerability Scanning
 
 - Scans the backend Docker image.
 - Identifies operating system package vulnerabilities.
-- Generates JSON vulnerability reports.
+- Generates vulnerability reports.
 - Helps identify outdated and vulnerable packages.
 
 ### OWASP ZAP – Web Application Security Testing
@@ -197,21 +202,39 @@ Security scanning stages are integrated into the Jenkins pipeline to identify po
 
 The current pipeline uses a passive baseline scan, not an active penetration test.
 
-## 8. Latest Recorded Security Scan Results
+## 8. Latest Jenkins Pipeline Results
 
-The following results are from Jenkins Build #23, which completed successfully before the latest frontend fix was committed.
+The latest recorded pipeline completed successfully on commit `c8a9730`.
 
-| Tool | Recorded Result |
+| Tool / Stage | Latest Recorded Result |
 |---|---|
+| Jenkins Pipeline | SUCCESS |
+| Gitleaks | Pre-commit scan passed for the latest commit |
 | Maven Tests | 19 tests, 0 failures, 0 errors |
-| Gitleaks | No leaks found in latest frontend commit |
-| Semgrep | 128 rules, 9 files, 0 findings |
-| SonarQube | Quality Gate: OK |
+| Jest Frontend Tests | 22 tests passed |
+| Jest Statement Coverage | 97.87% |
+| Jest Branch Coverage | 96.15% |
+| Jest Function Coverage | 81.81% |
+| Jest Line Coverage | 100% |
+| Semgrep | 128 rules, 0 findings |
+| SonarQube | Analysis successful; Quality Gate: OK |
 | Checkov Dockerfile Scan | 44 passed, 0 failed |
-| Trivy | 0 reported findings across severity categories |
+| Trivy | Backend image scan completed in report-only mode |
 | OWASP ZAP | 65 PASS, 3 WARN, 0 FAIL |
+| Deployment | Successful |
+| Application Health Checks | Passed |
 
-**Important:** These are historical scan results, not the results of a fresh scan of the latest commit. The next Jenkins build should verify the latest changes.
+### OWASP ZAP Observations
+
+The latest baseline scan reported three warnings:
+
+- Storable and Cacheable Content.
+- Modern Web Application.
+- COEP Header Missing or Invalid.
+
+These warnings should be reviewed as part of future security improvements.
+
+**Note:** Trivy completed its scan in report-only mode. The pipeline output does not establish that the image has zero vulnerabilities.
 
 ## 9. Repository Structure
 
@@ -226,16 +249,18 @@ devsecops-java-project/
 │       └── app.js
 │
 ├── src/
-│   └── main/
-│       ├── java/com/devsecops/
-│       │   ├── EmployeeManagementApplication.java
-│       │   ├── controller/
-│       │   ├── model/
-│       │   ├── repository/
-│       │   └── service/
-│       │
-│       └── resources/
-│           └── application.properties
+│   ├── main/
+│   │   ├── java/com/devsecops/
+│   │   │   ├── EmployeeManagementApplication.java
+│   │   │   ├── controller/
+│   │   │   ├── model/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   └── resources/
+│   │       └── application.properties
+│   │
+│   └── test/
+│       └── java/
 │
 ├── nginx/
 │   └── default.conf
@@ -244,6 +269,7 @@ devsecops-java-project/
 ├── docker-compose-app.yml
 ├── Jenkinsfile
 ├── pom.xml
+├── sonar-project.properties
 ├── .gitignore
 ├── .gitleaks.toml
 └── README.md
@@ -272,7 +298,7 @@ The application is deployed on an Ubuntu EC2 instance using Docker Compose.
 - Docker Compose.
 - Git.
 - Java 17 and Maven for local builds.
-- Jenkins and configured security scanning tools.
+- Jenkins and configured security scanning tools for CI/CD.
 
 ### Step 1: Clone the Repository
 
@@ -292,7 +318,7 @@ DB_PASSWORD=your_database_password
 MYSQL_ROOT_PASSWORD=your_mysql_root_password
 ```
 
-Never commit `.env` to GitHub.
+Never commit `.env` to GitHub. Use strong credentials and keep secrets outside source control.
 
 ### Step 3: Build and Start Docker Services
 
@@ -324,13 +350,20 @@ curl http://localhost:8082/api/employees
 
 ### Step 6: Access the Application
 
-Open the following URL in a browser, replacing the placeholder with your EC2 public IP:
+The currently deployed application is available at:
 
-```text
-http://<EC2-PUBLIC-IP>:8082
-```
+**http://54.166.208.171:8082**
 
-Configure AWS Security Group rules carefully. Only the application port should be publicly accessible if public application access is required. Restrict SSH, Jenkins, and SonarQube access to trusted IP addresses.
+For a different EC2 instance, replace the public IP with that instance's public IP address.
+
+### Network Security
+
+Configure AWS Security Group rules carefully:
+
+- Allow public access only to the application port when public access is required.
+- Restrict SSH to trusted IP addresses.
+- Keep Jenkins and SonarQube restricted to trusted IP addresses.
+- Do not expose the MySQL or Spring Boot backend ports publicly.
 
 ## 12. Security Practices Implemented
 
@@ -364,22 +397,22 @@ Configure AWS Security Group rules carefully. Only the application port should b
 - [x] Jenkins CI/CD pipeline.
 - [x] Gitleaks pre-commit scanning.
 - [x] Semgrep integration.
-- [x] SonarQube integration.
+- [x] SonarQube integration and Quality Gate.
 - [x] Checkov integration.
 - [x] Trivy integration.
 - [x] OWASP ZAP baseline scanning.
 - [x] Nginx security headers.
-- [x] CSP-compatible frontend event handling.
-- [x] Employee Add, Edit, View and Delete functionality.
+- [x] Employee Add, Edit, View, and Delete functionality.
+- [x] Successful application deployment and health checks.
 
 ### Future Improvements
 
 - [ ] Configure HTTPS using a domain and TLS certificate.
 - [ ] Implement automated database backup and restore testing.
-- [ ] Improve remaining OWASP ZAP findings.
-- [ ] Generate and publish an SBOM.
+- [ ] Review and improve remaining OWASP ZAP findings.
+- [ ] Generate and publish a Software Bill of Materials (SBOM).
 - [ ] Add dependency vulnerability scanning.
-- [ ] Introduce application authentication and role-based authorization.
+- [ ] Implement application authentication and role-based authorization.
 - [ ] Explore Kubernetes deployment.
 - [ ] Add monitoring and centralized logging.
 
@@ -415,6 +448,10 @@ Example:
 https://github.com/gitramu/devsecops-java-project
 
 **Project:** Employee Management System – End-to-End DevSecOps Implementation
+
+**Live Application:**
+
+http://54.166.208.171:8082
 
 ---
 
