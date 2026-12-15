@@ -2,6 +2,13 @@
 const API_URL = "/api/employees";
 
 document.addEventListener("DOMContentLoaded", function () {
+    // Connect Add and Save buttons without inline JavaScript.
+    document.getElementById("addEmployeeButton")
+        .addEventListener("click", openAddModal);
+
+    document.getElementById("saveEmployeeButton")
+        .addEventListener("click", saveEmployee);
+
     loadEmployees();
 });
 
@@ -53,11 +60,13 @@ async function loadEmployees() {
             const actions = document.createElement("td");
 
             const editButton = document.createElement("button");
+            editButton.type = "button";
             editButton.className = "btn btn-warning btn-sm me-2";
             editButton.textContent = "Edit";
             editButton.addEventListener("click", () => editEmployee(employee.id));
 
             const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
             deleteButton.className = "btn btn-danger btn-sm";
             deleteButton.textContent = "Delete";
             deleteButton.addEventListener("click", () => deleteEmployee(employee.id));
@@ -71,6 +80,7 @@ async function loadEmployees() {
 
     } catch (error) {
         showMessage("Unable to connect to backend. Check Spring Boot.", "danger");
+
         tableBody.innerHTML = `
             <tr>
                 <td colspan="8" class="text-center text-danger">
@@ -78,6 +88,7 @@ async function loadEmployees() {
                 </td>
             </tr>
         `;
+
         console.error(error);
     }
 }
@@ -91,6 +102,12 @@ function openAddModal() {
 
 // POST: Add employee or PUT: Update employee
 async function saveEmployee() {
+    const form = document.getElementById("employeeForm");
+
+    if (!form.reportValidity()) {
+        return;
+    }
+
     const id = document.getElementById("employeeId").value;
 
     const employee = {
@@ -100,10 +117,6 @@ async function saveEmployee() {
         department: document.getElementById("department").value.trim(),
         designation: document.getElementById("designation").value.trim()
     };
-
-    if (!document.getElementById("employeeForm").reportValidity()) {
-        return;
-    }
 
     const method = id ? "PUT" : "POST";
     const url = id ? `${API_URL}/${id}` : API_URL;
@@ -118,7 +131,7 @@ async function saveEmployee() {
         });
 
         if (!response.ok) {
-            throw new Error("Unable to save employee");
+            throw new Error("Unable to save employee. HTTP " + response.status);
         }
 
         showMessage(
@@ -130,7 +143,7 @@ async function saveEmployee() {
             document.getElementById("employeeModal")
         ).hide();
 
-        loadEmployees();
+        await loadEmployees();
 
     } catch (error) {
         showMessage("Failed to save employee.", "danger");
@@ -184,7 +197,7 @@ async function deleteEmployee(id) {
         }
 
         showMessage("Employee deleted successfully!", "success");
-        loadEmployees();
+        await loadEmployees();
 
     } catch (error) {
         showMessage("Failed to delete employee.", "danger");
