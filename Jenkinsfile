@@ -72,6 +72,39 @@ pipeline {
             }
         }
 
+        stage('JavaScript Unit Tests and Coverage') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "Checking Node.js and npm..."
+
+                    node --version
+                    npm --version
+
+                    echo "Installing exact JavaScript dependencies..."
+
+                    npm ci
+
+                    echo "Running JavaScript unit tests and generating coverage..."
+
+                    npm test -- --runInBand
+
+                    echo "Checking JavaScript LCOV coverage report..."
+
+                    test -s coverage/lcov.info
+
+                    echo "JavaScript coverage report generated successfully."
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'coverage/lcov.info',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Semgrep Security Scan') {
             steps {
                 sh '''
@@ -126,6 +159,9 @@ pipeline {
                         --exclude='.env' \
                         --exclude='.env.*' \
                         --exclude='target/' \
+                        --exclude='node_modules/' \
+                        --exclude='coverage/' \
+                        --exclude='.nyc_output/' \
                         --exclude='semgrep-venv/' \
                         --exclude='checkov-*-report*/' \
                         --exclude='*-report.json' \

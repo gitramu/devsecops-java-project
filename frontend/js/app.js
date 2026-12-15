@@ -217,3 +217,16 @@ function showMessage(message, type) {
 
     messageBox.appendChild(alert);
 }
+
+// Export functions for Jest unit testing.
+// This block does not run in the normal browser environment.
+if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+        loadEmployees,
+        openAddModal,
+        saveEmployee,
+        editEmployee,
+        deleteEmployee,
+        showMessage
+    };
+}

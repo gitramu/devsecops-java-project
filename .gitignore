@@ -1,6 +1,21 @@
+
+# Maven build output
 target/
 *.class
+
+# Node.js dependencies
+node_modules/
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Environment and secrets
 .env
+.env.*
+!.env.example
+
+# IDE settings
 .idea/
 .vscode/
 
@@ -11,13 +26,11 @@ target/
 *.swo
 *~
 
-# Environment and secrets
-.env.*
-!.env.example
-
 # Generated reports and build files
 effective-pom.xml
 trivy-report.json
 semgrep-report.json
 *.log
+
+# Generated application resources
 src/main/resources/static/
